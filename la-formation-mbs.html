@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Animation Formation MBS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Styles pour des transitions fluides sans altérer le transform (qui causait le bug en haut à gauche) */
+      .fade-in {
+        animation: fadeIn 0.6s ease-in-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="flex flex-col h-screen w-full bg-slate-50 font-sans text-slate-800 m-0 overflow-hidden"
+  >
+    <!-- Header -->
+    <header class="bg-slate-900 text-white p-6 shadow-md z-10 flex-shrink-0">
+      <h1 class="text-2xl font-bold tracking-wide">
+        La formation des MBS (Mortgage-Backed Securities)
+      </h1>
+      <p class="text-slate-300 mt-1">
+        Explication visuelle étape par étape du processus de titrisation
+      </p>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex flex-col lg:flex-row flex-grow overflow-hidden">
+      <!-- SVG Canvas Area -->
+      <div
+        class="flex-grow flex items-center justify-center p-4 lg:p-8 bg-white shadow-inner overflow-hidden relative"
+        id="svg-container"
+      >
+        <svg
+          viewBox="0 0 1000 600"
+          class="w-full h-full max-h-[600px] border border-slate-200 rounded-xl bg-slate-50 shadow-sm drop-shadow-md"
+        >
+          <!-- DEFINITIONS FOR SVG -->
+          <defs>
+            <marker
+              id="arrow-blue"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6" />
+            </marker>
+            <marker
+              id="arrow-green"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" />
+            </marker>
+            <marker
+              id="arrow-purple"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b5cf6" />
+            </marker>
+            <marker
+              id="arrow-pink"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#db2777" />
+            </marker>
+            <marker
+              id="arrow-yellow"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#ca8a04" />
+            </marker>
+
+            <!-- Icons -->
+            <g
+              id="icon-house"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </g>
+            <g
+              id="icon-bank"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M3 21h18" />
+              <path d="M3 10h18" />
+              <path d="M5 6l7-3 7 3" />
+              <path d="M4 10v11" />
+              <path d="M20 10v11" />
+              <path d="M8 14v3" />
+              <path d="M12 14v3" />
+              <path d="M16 14v3" />
+            </g>
+            <g
+              id="icon-invbank"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M3 3v18h18" />
+              <path d="M7 16l4-4 4 4 4-8" />
+              <path d="M19 8h-4v4" />
+            </g>
+            <g
+              id="icon-spv"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </g>
+            <g
+              id="icon-investor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </g>
+            <g
+              id="icon-document"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+            </g>
+            <g
+              id="icon-pool"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            >
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+            </g>
+          </defs>
+
+          <!-- Les éléments SVG générés dynamiquement seront insérés ici -->
+          <g id="svg-content"></g>
+        </svg>
+      </div>
+
+      <!-- Info Sidebar -->
+      <div
+        class="w-full lg:w-1/3 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 shadow-xl flex flex-col p-6 z-10 flex-shrink-0 lg:overflow-y-auto"
+      >
+        <div class="flex-grow">
+          <h2
+            id="step-counter"
+            class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2"
+          >
+            Étape 1 sur 5
+          </h2>
+          <h3
+            id="step-title"
+            class="text-xl font-extrabold text-blue-900 mb-4 leading-tight"
+          >
+            Titre
+          </h3>
+          <p
+            id="step-desc"
+            class="text-slate-600 text-[15px] lg:text-lg leading-relaxed"
+          >
+            Description
+          </p>
+
+          <!-- Step Indicators -->
+          <div id="step-dots" class="flex space-x-2 mt-8">
+            <!-- Dots générés en JS -->
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex justify-between mt-8 pt-6 border-t border-slate-100">
+          <button
+            id="btn-prev"
+            class="px-5 py-3 rounded-lg font-medium transition-all duration-200 flex items-center bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 shadow-sm disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-100 disabled:cursor-not-allowed"
+          >
+            <svg
+              class="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              ></path>
+            </svg>
+            Précédent
+          </button>
+          <button
+            id="btn-next"
+            class="px-5 py-3 rounded-lg font-medium transition-all duration-200 flex items-center bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-100 disabled:cursor-not-allowed"
+          >
+            Suivant
+            <svg
+              class="w-5 h-5 ml-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Données des étapes
+      const stepsData = [
+        {
+          title: "1. Origination des prêts hypothécaires",
+          description:
+            "Une banque commerciale accorde des crédits immobiliers à des ménages. Chaque prêt est garanti par une hypothèque. La banque détient dans son bilan des crédits hypothécaires (les prêts) qui génèrent des flux de remboursement. À ce stade, ce ne sont pas encore des MBS.",
+        },
+        {
+          title: "2. Pooling & Banque d'affaires",
+          description:
+            "La banque commerciale regroupe ces prêts. Une banque d'affaires intervient alors pour structurer l'opération : elle analyse les risques, modélise les flux et prépare la création de tranches.",
+        },
+        {
+          title: "3. Création du SPV & Vente",
+          description:
+            "La banque d'affaires organise la création d'une entité juridique séparée (le SPV). La banque commerciale lui vend les créances pour les sortir de son bilan et transférer le risque au marché.",
+        },
+        {
+          title: "4. Émission des MBS & Rémunération",
+          description:
+            "Le SPV émet les titres MBS directement sur les marchés pour lever des fonds auprès des investisseurs. Cet argent permet de payer la banque commerciale pour l'achat initial du pool. En contrepartie de son travail, la banque d'affaires reçoit une commission de structuration (fee).",
+        },
+        {
+          title: "5. Flux financiers & Servicing",
+          description:
+            'L\'emprunteur continue de payer sa banque habituelle ! La banque commerciale agit en tant que "Servicer" : elle collecte les mensualités, prélève une commission (servicing fee), et transfère le reste au SPV qui paie les investisseurs.',
+        },
+      ];
+
+      let currentStep = 0;
+
+      // Éléments du DOM
+      const titleEl = document.getElementById("step-title");
+      const descEl = document.getElementById("step-desc");
+      const counterEl = document.getElementById("step-counter");
+      const dotsContainer = document.getElementById("step-dots");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const svgContent = document.getElementById("svg-content");
+
+      // Initialisation
+      function init() {
+        btnPrev.addEventListener("click", () => {
+          if (currentStep > 0) updateStep(currentStep - 1);
+        });
+        btnNext.addEventListener("click", () => {
+          if (currentStep < stepsData.length - 1) updateStep(currentStep + 1);
+        });
+        updateStep(0);
+      }
+
+      function updateStep(step) {
+        currentStep = step;
+
+        // Mise à jour des textes
+        titleEl.textContent = stepsData[step].title;
+        descEl.textContent = stepsData[step].description;
+        counterEl.textContent = `Étape ${step + 1} sur ${stepsData.length}`;
+
+        // Boutons
+        btnPrev.disabled = step === 0;
+        btnNext.disabled = step === stepsData.length - 1;
+
+        // Indicateurs de progression
+        dotsContainer.innerHTML = stepsData
+          .map(
+            (_, idx) => `
+                <div class="h-2 flex-grow rounded-full transition-colors duration-300 ${idx === step ? "bg-blue-600" : "bg-slate-200"}"></div>
+            `,
+          )
+          .join("");
+
+        // Rendu du SVG avec animation pure
+        renderSVG(step);
+      }
+
+      function renderSVG(step) {
+        let svgHTML = "";
+
+        // ============================================
+        // 1. LES NOEUDS FIXES (Position absolue)
+        // ============================================
+
+        // Ménages
+        svgHTML += `
+                <g transform="translate(150, 150)" class="fade-in">
+                    <circle cx="0" cy="0" r="40" fill="#ccfbf1" stroke="#0f766e" stroke-width="3" />
+                    <g stroke="#0f766e" transform="translate(-12, -12)"><use href="#icon-house" /></g>
+                    <text x="-35" y="60" font-size="14" fill="#0f766e" font-weight="bold">Ménage 1</text>
+                </g>
+                <g transform="translate(150, 300)" class="fade-in">
+                    <circle cx="0" cy="0" r="40" fill="#ccfbf1" stroke="#0f766e" stroke-width="3" />
+                    <g stroke="#0f766e" transform="translate(-12, -12)"><use href="#icon-house" /></g>
+                    <text x="-35" y="60" font-size="14" fill="#0f766e" font-weight="bold">Ménage 2</text>
+                </g>
+                <g transform="translate(150, 450)" class="fade-in">
+                    <circle cx="0" cy="0" r="40" fill="#ccfbf1" stroke="#0f766e" stroke-width="3" />
+                    <g stroke="#0f766e" transform="translate(-12, -12)"><use href="#icon-house" /></g>
+                    <text x="-35" y="60" font-size="14" fill="#0f766e" font-weight="bold">Ménage 3</text>
+                </g>
+            `;
+
+        // Banque Commerciale
+        if (step >= 0) {
+          svgHTML += `
+                    <g transform="translate(500, 150)" class="fade-in">
+                        <circle cx="0" cy="0" r="55" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3" />
+                        <g stroke="#1d4ed8" transform="translate(-15, -15) scale(1.2)"><use href="#icon-bank" /></g>
+                        <text x="-40" y="75" font-size="14" fill="#1d4ed8" font-weight="bold">Banque Commer.</text>
+                        ${
+                          step === 4
+                            ? `
+                            <g transform="translate(0, -70)">
+                                <rect x="-45" y="-12" width="90" height="24" rx="12" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                                <text x="-30" y="4" font-size="11" fill="#92400e" font-weight="bold">SERVICER</text>
+                            </g>
+                        `
+                            : ""
+                        }
+                    </g>
+                `;
+        }
+
+        // Banque d'Affaires
+        if (step >= 1) {
+          svgHTML += `
+                    <g transform="translate(850, 150)" class="fade-in">
+                        <circle cx="0" cy="0" r="55" fill="#fce7f3" stroke="#db2777" stroke-width="3" />
+                        <g stroke="#db2777" transform="translate(-15, -15) scale(1.2)"><use href="#icon-invbank" /></g>
+                        <text x="-55" y="75" font-size="14" fill="#db2777" font-weight="bold">Banque d'Affaires</text>
+                    </g>
+                `;
+        }
+
+        // SPV
+        if (step >= 2) {
+          svgHTML += `
+                    <g transform="translate(500, 450)" class="fade-in">
+                        <circle cx="0" cy="0" r="55" fill="#ede9fe" stroke="#6d28d9" stroke-width="3" />
+                        <g stroke="#6d28d9" transform="translate(-15, -15) scale(1.2)"><use href="#icon-spv" /></g>
+                        <text x="-15" y="75" font-size="16" fill="#6d28d9" font-weight="bold">SPV</text>
+                    </g>
+                `;
+        }
+
+        // Investisseurs
+        if (step >= 3) {
+          svgHTML += `
+                    <g transform="translate(850, 450)" class="fade-in">
+                        <circle cx="0" cy="0" r="55" fill="#ffedd5" stroke="#c2410c" stroke-width="3" />
+                        <g stroke="#c2410c" transform="translate(-15, -15) scale(1.2)"><use href="#icon-investor" /></g>
+                        <text x="-40" y="75" font-size="16" fill="#c2410c" font-weight="bold">Investisseurs</text>
+                    </g>
+                `;
+        }
+
+        // ============================================
+        // 2. ANIMATIONS & FLECHES SPÉCIFIQUES PAR ÉTAPE
+        // ============================================
+
+        if (step === 0) {
+          svgHTML += `
+                    <path d="M 435 150 L 210 150" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 440 175 L 205 285" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 450 195 L 200 415" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <text x="300" y="100" font-size="14" fill="#1d4ed8" font-weight="bold" font-style="italic" class="fade-in">Prêts hypothécaires</text>
+                    <text x="300" y="120" font-size="14" fill="#059669" font-weight="bold" font-style="italic" class="fade-in">Argent (Crédit)</text>
+                `;
+
+          [150, 300, 450].forEach((y, i) => {
+            svgHTML += `
+                        <g class="fade-in">
+                            <circle cx="0" cy="0" r="14" fill="#d1fae5" stroke="#059669" />
+                            <text x="-4" y="5" font-size="14" fill="#059669" font-weight="bold">€</text>
+                            <animateMotion path="M 435 150 L 210 ${y}" dur="2s" repeatCount="indefinite" />
+                        </g>
+                        <g class="fade-in">
+                            <circle cx="0" cy="0" r="14" fill="#bfdbfe" stroke="#1d4ed8" />
+                            <g transform="translate(-7, -7) scale(0.6)"><use href="#icon-document" stroke="#1d4ed8"/></g>
+                            <animateMotion path="M 210 ${y} L 435 150" dur="2s" begin="1s" repeatCount="indefinite" />
+                        </g>
+                    `;
+          });
+        }
+
+        if (step === 1) {
+          // Pooling : Pool parfaitement centré sur la banque commerciale (500, 150)
+          svgHTML += `
+                    <path d="M 780 150 L 580 150" stroke="#db2777" stroke-width="3" stroke-dasharray="8,4" marker-end="url(#arrow-pink)">
+                        <animate attributeName="stroke-dashoffset" values="24;0" dur="1s" repeatCount="indefinite" />
+                    </path>
+                    <text x="620" y="130" font-size="14" fill="#db2777" font-weight="bold" class="fade-in">Structuration</text>
+                    <text x="430" y="50" font-size="14" fill="#1d4ed8" font-weight="bold" class="fade-in">Création du Pool</text>
+                    <text x="430" y="70" font-size="12" fill="#475569" class="fade-in">2000 prêts (400M €)</text>
+
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="14" fill="#bfdbfe" stroke="#1d4ed8" />
+                        <g transform="translate(-7, -7) scale(0.6)"><use href="#icon-document" stroke="#1d4ed8"/></g>
+                        <animateMotion path="M 450 100 L 500 150" dur="1s" fill="freeze" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="14" fill="#bfdbfe" stroke="#1d4ed8" />
+                        <g transform="translate(-7, -7) scale(0.6)"><use href="#icon-document" stroke="#1d4ed8"/></g>
+                        <animateMotion path="M 550 100 L 500 150" dur="1s" fill="freeze" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="14" fill="#bfdbfe" stroke="#1d4ed8" />
+                        <g transform="translate(-7, -7) scale(0.6)"><use href="#icon-document" stroke="#1d4ed8"/></g>
+                        <animateMotion path="M 450 200 L 500 150" dur="1s" fill="freeze" />
+                    </g>
+
+                    <g transform="translate(500, 150)">
+                        <circle cx="0" cy="0" r="30" fill="#fef08a" stroke="#ca8a04" stroke-width="2">
+                            <animate attributeName="opacity" values="0;0;1" dur="1.5s" fill="freeze"/>
+                        </circle>
+                        <g stroke="#ca8a04" transform="translate(-12, -12) scale(1)">
+                            <animate attributeName="opacity" values="0;0;1" dur="1.5s" fill="freeze"/>
+                            <use href="#icon-pool" />
+                        </g>
+                        <text x="-16" y="25" font-size="12" fill="#ca8a04" font-weight="bold">
+                            <animate attributeName="opacity" values="0;0;1" dur="1.5s" fill="freeze"/>
+                            POOL
+                        </text>
+                    </g>
+                `;
+        }
+
+        if (step === 2) {
+          // Vente : Pool descend et termine exactement au centre du SPV (y=450)
+          svgHTML += `
+                    <path d="M 805 185 L 560 405" stroke="#db2777" stroke-width="3" stroke-dasharray="8,4" marker-end="url(#arrow-pink)">
+                        <animate attributeName="stroke-dashoffset" values="24;0" dur="1s" repeatCount="indefinite" />
+                    </path>
+                    <rect x="650" y="280" width="120" height="20" fill="white" class="fade-in" />
+                    <text x="655" y="295" font-size="14" fill="#db2777" font-weight="bold" class="fade-in">Création du SPV</text>
+
+                    <path d="M 500 215 L 500 375" stroke="#8b5cf6" stroke-width="4" marker-end="url(#arrow-purple)" stroke-dasharray="10,5">
+                        <animate attributeName="stroke-dashoffset" values="100;0" dur="2s" repeatCount="indefinite" />
+                    </path>
+                    <rect x="340" y="285" width="140" height="20" fill="white" class="fade-in" />
+                    <text x="345" y="300" font-size="14" fill="#8b5cf6" font-weight="bold" class="fade-in">Vente des créances</text>
+                    
+                    <g>
+                        <circle cx="0" cy="0" r="25" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+                        <g stroke="#ca8a04" transform="translate(-10, -10) scale(0.8)"><use href="#icon-pool" /></g>
+                        <text x="-14" y="20" font-size="10" fill="#ca8a04" font-weight="bold">POOL</text>
+                        <!-- L'animation part du centre de la banque (150) vers le centre du SPV (450) -->
+                        <animateMotion path="M 500 150 L 500 450" dur="2s" fill="freeze" />
+                    </g>
+                `;
+        }
+
+        if (step === 3) {
+          svgHTML += `
+                    <path d="M 565 435 L 775 435" stroke="#ca8a04" stroke-width="3" marker-end="url(#arrow-yellow)" class="fade-in" />
+                    <path d="M 775 465 L 565 465" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 480 385 L 480 215" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 565 150 L 775 150" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+
+                    <text x="620" y="420" font-size="14" fill="#ca8a04" font-weight="bold" class="fade-in">Émission des MBS</text>
+                    <text x="620" y="495" font-size="14" fill="#059669" font-weight="bold" class="fade-in">Achat par les investisseurs</text>
+                    <text x="315" y="300" font-size="14" fill="#059669" font-weight="bold" class="fade-in text-center">Paiement pour le pool</text>
+                    <text x="620" y="130" font-size="14" fill="#059669" font-weight="bold" class="fade-in">Commission (Fee)</text>
+
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="18" fill="#fef08a" stroke="#ca8a04" />
+                        <text x="-12" y="4" font-size="10" fill="#ca8a04" font-weight="bold">MBS</text>
+                        <animateMotion path="M 565 435 L 775 435" dur="2s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="16" fill="#d1fae5" stroke="#059669" />
+                        <text x="-4" y="5" font-size="16" fill="#059669" font-weight="bold">€</text>
+                        <animateMotion path="M 775 465 L 565 465" dur="1.5s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="16" fill="#d1fae5" stroke="#059669" />
+                        <text x="-4" y="5" font-size="16" fill="#059669" font-weight="bold">€</text>
+                        <animateMotion path="M 480 385 L 480 215" dur="1.5s" begin="1.5s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="16" fill="#10b981" stroke="#047857" />
+                        <text x="-4" y="5" font-size="16" fill="#ffffff" font-weight="bold">€</text>
+                        <animateMotion path="M 565 150 L 775 150" dur="1.5s" begin="2.5s" repeatCount="indefinite" />
+                    </g>
+                `;
+        }
+
+        if (step === 4) {
+          svgHTML += `
+                    <path d="M 200 150 L 430 150" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 190 280 L 440 175" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 190 415 L 445 190" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 500 215 L 500 385" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <path d="M 565 450 L 785 450" stroke="#10b981" stroke-width="3" marker-end="url(#arrow-green)" class="fade-in" />
+                    <rect x="235" y="260" width="150" height="40" fill="white" class="fade-in" opacity="0.9" />
+                    <text x="240" y="275" font-size="14" fill="#059669" font-weight="bold" class="fade-in">Remboursements</text>
+                    <text x="240" y="295" font-size="12" fill="#059669" class="fade-in">(Principal + Intérêts)</text>
+                    <text x="600" y="430" font-size="14" fill="#059669" font-weight="bold" class="fade-in">Flux vers investisseurs</text>
+                    <g transform="translate(560, 100)" class="fade-in">
+                        <circle cx="0" cy="0" r="12" fill="#fef08a" stroke="#ca8a04" />
+                        <text x="-4" y="4" font-size="10" fill="#ca8a04" font-weight="bold">€</text>
+                        <text x="15" y="4" font-size="12" fill="#92400e" font-weight="bold">Servicing Fee</text>
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/>
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="14" fill="#d1fae5" stroke="#059669" />
+                        <text x="-4" y="5" font-size="14" fill="#059669" font-weight="bold">€</text>
+                        <animateMotion path="M 200 150 L 430 150" dur="2s" begin="0s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="14" fill="#d1fae5" stroke="#059669" />
+                        <text x="-4" y="5" font-size="14" fill="#059669" font-weight="bold">€</text>
+                        <animateMotion path="M 190 280 L 440 175" dur="2s" begin="0.4s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="14" fill="#d1fae5" stroke="#059669" />
+                        <text x="-4" y="5" font-size="14" fill="#059669" font-weight="bold">€</text>
+                        <animateMotion path="M 190 415 L 445 190" dur="2s" begin="0.8s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="16" fill="#10b981" stroke="#047857" />
+                        <text x="-4" y="5" font-size="16" fill="#ffffff" font-weight="bold">€</text>
+                        <animateMotion path="M 500 215 L 500 385" dur="1.5s" begin="1s" repeatCount="indefinite" />
+                    </g>
+                    <g class="fade-in">
+                        <circle cx="0" cy="0" r="16" fill="#10b981" stroke="#047857" />
+                        <text x="-4" y="5" font-size="16" fill="#ffffff" font-weight="bold">€</text>
+                        <animateMotion path="M 565 450 L 785 450" dur="1.5s" begin="1.5s" repeatCount="indefinite" />
+                    </g>
+                `;
+        }
+
+        svgContent.innerHTML = svgHTML;
+      }
+
+      init();
+    </script>
+  </body>
+</html>
